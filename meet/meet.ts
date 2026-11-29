@@ -24,6 +24,11 @@ namespace $ {
 			return this.$.$bog_gram_lobby.make({ $: this.$ })
 		}
 
+		@ $mol_mem
+		People() {
+			return this.$.$bog_gram_people.make({ $: this.$ })
+		}
+
 		land( link: string ) {
 			return this.$.$giper_baza_glob.Land( new $giper_baza_link( link ) )
 		}
@@ -98,6 +103,7 @@ namespace $ {
 			land.sync()
 
 			this.Talk().store( id ).Meet( 'auto' )!.val( link )
+			this.room_make( id )
 
 			return link
 		}
@@ -108,8 +114,7 @@ namespace $ {
 			const session = this.Talk().session( id )
 			if( !session ) return ''
 
-			const known = this.room_known( id )
-			const land = known ? this.land( known ) : this.room_make( id )
+			const land = this.room_make( id )
 
 			const message = session.Messages( 'auto' )!.make( null )
 			message.Call( 'auto' )!.val( land.link() )
@@ -121,6 +126,9 @@ namespace $ {
 
 		@ $mol_action
 		room_make( id: string ) {
+
+			const known = this.room_known( id )
+			if( known ) return this.land( known )
 
 			const land = this.$.$bog_gram_call_room.grab( null )
 			land.Data( $bog_gram_call_land ).Invite( 'auto' )!.val( this.uri( id ) )
@@ -171,6 +179,7 @@ namespace $ {
 			}
 
 			if( !room ) this.Lobby().send( group, owner )
+			this.People().accept( owner )
 			this.knock( link, group )
 			this.wait( group )
 
@@ -210,7 +219,11 @@ namespace $ {
 			if( !link ) return ''
 
 			const land = this.land( link ).sync()
-			if( !land.encrypted() ) return ''
+
+			if( !land.encrypted() ) {
+				const created = $bog_gram_soft( ()=> land.Data( $bog_gram_call_land ).Created()?.val(), null )
+				return created ? link : ''
+			}
 
 			const my = new $giper_baza_link( this.Account().my_lord() )
 			return land.lord_tier( my ) >= $giper_baza_rank_tier.read ? link : ''

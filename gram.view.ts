@@ -725,7 +725,7 @@ namespace $.$$ {
 
 		@ $mol_action
 		meet_go( group: string ) {
-			const room = this.Meet().room_known( group ) ? '' : this.Meet().room( group )
+			const room = this.Meet().room_known( group ) || this.Meet().room( group )
 			this.Meet().wait( '' )
 			this.Meet().room_wait( room )
 			this.dialog_select( group )
