@@ -70324,7 +70324,7 @@ declare namespace $ {
 }
 
 declare namespace $ {
-    const $bog_gram_version = "1.0.249";
+    const $bog_gram_version = "1.0.250";
 }
 
 declare namespace $ {
@@ -86987,6 +86987,7 @@ declare namespace $ {
         Talk(): $bog_gram_talk;
         Roster(): $bog_gram_roster;
         Lobby(): $bog_gram_lobby;
+        People(): $bog_gram_people;
         land(link: string): $giper_baza_land;
         hall(link: string): $bog_gram_meet_hall;
         trusted(link: string, owner: string, field: 'Group' | 'Title' | 'Confirm' | 'Room'): string;

@@ -11460,6 +11460,37 @@ var $;
             $mol_assert_equal(calls, 1);
             $mol_assert_equal(last[1], 0);
         },
+        async 'Встреча заводит комнату вместе с прихожей, звонок и повторный заход другой комнаты не заводят'($) {
+            const group = 'group_link';
+            const owner = $.$giper_baza_auth.current().pass().lord().str;
+            let store = null;
+            const meet = $bog_gram_meet.make({ $, owner_me: () => true });
+            meet.Talk().store = () => store;
+            meet.Talk().group_title = () => 'Встреча';
+            meet.Lobby().join_owner_of = () => owner;
+            meet.Roster().ids = () => [group];
+            meet.Talk().admin_me = () => true;
+            const ops = {
+                make() {
+                    store = $.$giper_baza_glob.land_grab([[null, $giper_baza_rank_post('just')]]).Data($bog_gram_dialog);
+                    meet.make(group);
+                    return meet.room_known(group);
+                },
+                again() {
+                    return meet.room_make(group).link().str;
+                },
+                auto() {
+                    meet.auto();
+                    return meet.room_known(group);
+                },
+            };
+            const room = await $mol_wire_async(ops).make();
+            const again = await $mol_wire_async(ops).again();
+            const auto = await $mol_wire_async(ops).auto();
+            $mol_assert_equal(Boolean($giper_baza_link.check(room)), true);
+            $mol_assert_equal(again, room);
+            $mol_assert_equal(auto, room);
+        },
         async 'Переход по ссылке с открытой комнатой сразу ведёт в звонок, без комнаты остаётся заявка'($) {
             const group = 'group_link';
             const ops = {
@@ -11476,9 +11507,11 @@ var $;
                     const room = $.$giper_baza_glob.land_grab([[null, $giper_baza_rank_post('just')]]).link().str;
                     const open = make(room);
                     const old = make('');
+                    const accepted = [];
                     const meet = $bog_gram_meet.make({ $ });
                     meet.Talk().inside = () => false;
                     meet.Lobby().send = () => { };
+                    meet.People().accept = (lord) => { accepted.push(lord); return null; };
                     meet.knock = () => '';
                     return {
                         room,
@@ -11486,10 +11519,12 @@ var $;
                         open: meet.take(open, owner),
                         old: meet.take(old, owner),
                         stranger: meet.room_of(open, 'not_a_link'),
+                        accepted,
                     };
                 },
             };
             const result = await $mol_wire_async(ops).run();
+            $mol_assert_equal(result.accepted, [result.owner, result.owner]);
             $mol_assert_equal(result.open.plan, 'call');
             $mol_assert_equal(result.open.room, result.room);
             $mol_assert_equal(result.old.plan, 'ask');
@@ -11519,6 +11554,7 @@ var $;
                 Talk: () => talk,
                 Roster: () => roster,
                 Lobby: () => lobby,
+                People: () => $bog_gram_people.make({ $, accept: () => null }),
                 group_of: () => group,
                 knock: () => '',
             });

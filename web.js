@@ -61415,7 +61415,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $.$bog_gram_version = '1.0.249';
+    $.$bog_gram_version = '1.0.250';
 })($ || ($ = {}));
 
 ;
@@ -70252,6 +70252,9 @@ var $;
         Lobby() {
             return this.$.$bog_gram_lobby.make({ $: this.$ });
         }
+        People() {
+            return this.$.$bog_gram_people.make({ $: this.$ });
+        }
         land(link) {
             return this.$.$giper_baza_glob.Land(new $giper_baza_link(link));
         }
@@ -70317,14 +70320,14 @@ var $;
             hall.Title('auto').val(this.Talk().group_title(id));
             land.sync();
             this.Talk().store(id).Meet('auto').val(link);
+            this.room_make(id);
             return link;
         }
         call(id) {
             const session = this.Talk().session(id);
             if (!session)
                 return '';
-            const known = this.room_known(id);
-            const land = known ? this.land(known) : this.room_make(id);
+            const land = this.room_make(id);
             const message = session.Messages('auto').make(null);
             message.Call('auto').val(land.link());
             message.Author('auto')?.val(this.Account().my_lord());
@@ -70332,6 +70335,9 @@ var $;
             return land.link().str;
         }
         room_make(id) {
+            const known = this.room_known(id);
+            if (known)
+                return this.land(known);
             const land = this.$.$bog_gram_call_room.grab(null);
             land.Data($bog_gram_call_land).Invite('auto').val(this.uri(id));
             const link = this.meet_of(id);
@@ -70371,6 +70377,7 @@ var $;
             }
             if (!room)
                 this.Lobby().send(group, owner);
+            this.People().accept(owner);
             this.knock(link, group);
             this.wait(group);
             return { plan: room ? 'call' : 'ask', group, room };
@@ -70401,8 +70408,10 @@ var $;
             if (!link)
                 return '';
             const land = this.land(link).sync();
-            if (!land.encrypted())
-                return '';
+            if (!land.encrypted()) {
+                const created = $bog_gram_soft(() => land.Data($bog_gram_call_land).Created()?.val(), null);
+                return created ? link : '';
+            }
             const my = new $giper_baza_link(this.Account().my_lord());
             return land.lord_tier(my) >= $giper_baza_rank_tier.read ? link : '';
         }
@@ -70500,6 +70509,9 @@ var $;
     __decorate([
         $mol_mem
     ], $bog_gram_meet.prototype, "Lobby", null);
+    __decorate([
+        $mol_mem
+    ], $bog_gram_meet.prototype, "People", null);
     __decorate([
         $mol_mem_key
     ], $bog_gram_meet.prototype, "group_of", null);
@@ -85808,7 +85820,7 @@ var $;
                 return group || room;
             }
             meet_go(group) {
-                const room = this.Meet().room_known(group) ? '' : this.Meet().room(group);
+                const room = this.Meet().room_known(group) || this.Meet().room(group);
                 this.Meet().wait('');
                 this.Meet().room_wait(room);
                 this.dialog_select(group);
