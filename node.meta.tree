@@ -259,4 +259,3 @@
 	include \/bog/gram/notify
 	include \/mol/offline/install
 	deploy \/bog/gram/logo
-	include \/bog/dock/side
